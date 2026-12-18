@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8dce2">
+  <title>Buat Ella, dari seseorang yang kangen</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+      color: #573d47;
+      background: #f8dce2;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      padding: 24px;
+      background:
+        radial-gradient(ellipse at 15% 15%, #fff8f1 0, transparent 38%),
+        radial-gradient(ellipse at 85% 85%, #f6aeba 0, transparent 40%),
+        linear-gradient(135deg, #f8e8dc, #f4cbd5 55%, #eeb7c8);
+    }
+
+    .sparkles {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .sparkle {
+      position: absolute;
+      bottom: -40px;
+      color: #fffaf6;
+      opacity: .8;
+      animation: float-up linear forwards;
+    }
+
+    @keyframes float-up {
+      to { transform: translateY(-115vh) rotate(25deg); opacity: 0; }
+    }
+
+    .card {
+      position: relative;
+      z-index: 1;
+      width: min(100%, 430px);
+      padding: 34px 28px 30px;
+      border: 1px solid rgba(255, 255, 255, .85);
+      border-radius: 28px;
+      background: rgba(255, 252, 249, .88);
+      box-shadow: 0 24px 70px rgba(117, 69, 84, .19);
+      text-align: center;
+      backdrop-filter: blur(12px);
+      animation: appear .7s ease both;
+    }
+
+    @keyframes appear {
+      from { opacity: 0; transform: translateY(14px) scale(.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .sticker {
+      display: block;
+      width: 118px;
+      height: 118px;
+      margin: 0 auto 14px;
+      object-fit: contain;
+    }
+
+    .eyebrow {
+      margin: 0 0 8px;
+      color: #b36e83;
+      font-size: .76rem;
+      font-weight: 700;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      color: #75495a;
+      font-size: clamp(1.7rem, 7vw, 2.25rem);
+      line-height: 1.15;
+    }
+
+    .message {
+      min-height: 58px;
+      margin: 14px auto 22px;
+      color: #806873;
+      font-size: 1rem;
+      line-height: 1.6;
+    }
+
+    .buttons {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .buttons.evading {
+      position: relative;
+      min-height: 62px;
+    }
+
+    .buttons.evading .evade {
+      position: absolute;
+      z-index: 3;
+      transition: left .22s ease, top .22s ease, transform .18s ease;
+    }
+
+    button {
+      min-height: 46px;
+      padding: 0 22px;
+      border: 0;
+      border-radius: 999px;
+      font: inherit;
+      font-size: .95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform .18s ease, box-shadow .18s ease, background .18s ease;
+    }
+
+    button:hover { transform: translateY(-2px); }
+    button:focus-visible { outline: 3px solid #8e5067; outline-offset: 3px; }
+
+    .primary {
+      color: #fff;
+      background: #c76e89;
+      box-shadow: 0 8px 18px rgba(199, 110, 137, .28);
+    }
+
+    .primary:hover { background: #b95d7a; }
+
+    .secondary {
+      color: #8d6975;
+      background: #f3e7e8;
+    }
+
+    .secondary:hover { background: #ead9dd; }
+
+    .hint {
+      margin: 20px 0 0;
+      color: #ac929a;
+      font-size: .76rem;
+    }
+
+    @media (max-width: 420px) {
+      body { padding: 16px; }
+      .card { padding: 30px 20px 26px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="sparkles" id="sparkles" aria-hidden="true"></div>
+  <main class="card" aria-live="polite">
+    <img class="sticker" id="sticker" src="https://feeldreams.github.io/peach12.gif" alt="Ilustrasi Peach yang ceria">
+    <p class="eyebrow">Pesan kecil untuk Ella</p>
+    <h1 id="title">Hai, Ella 🤍</h1>
+    <p class="message" id="message">Ada yang mau aku tanyakan… kamu siap?</p>
+    <div class="buttons" id="buttons">
+      <button class="primary" id="openButton" type="button">Buka pesannya</button>
+    </div>
+    <p class="hint" id="hint">Dibuat dengan sedikit rasa kangen ✨</p>
+  </main>
+
+  <script>
+    const title = document.querySelector("#title");
+    const message = document.querySelector("#message");
+    const sticker = document.querySelector("#sticker");
+    const buttons = document.querySelector("#buttons");
+    const hint = document.querySelector("#hint");
+
+    function setButtons(items) {
+      buttons.classList.remove("evading");
+      buttons.replaceChildren(...items.map(({ text, action, secondary = false }) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = secondary ? "secondary" : "primary";
+        button.textContent = text;
+        button.addEventListener("click", action);
+        return button;
+      }));
+    }
+
+    function showQuestion() {
+      title.textContent = "Hai, mantanku…";
+      message.textContent = "Eits, bercanda 😄 Aku kangen ngobrol sama kamu. Maukah kita coba balikan?";
+      sticker.src = "https://feeldreams.github.io/peach1.gif";
+      hint.textContent = "Jawab dengan jujur, ya 🤍";
+      setButtons([{ text: "Boleh 🤍", action: accept }]);
+
+      const declineButton = document.createElement("button");
+      declineButton.type = "button";
+      declineButton.className = "secondary evade";
+      declineButton.textContent = "Belum mau";
+      declineButton.setAttribute("aria-label", "Belum mau");
+      buttons.classList.add("evading");
+      buttons.append(declineButton);
+
+      const moveDeclineButton = () => {
+        const card = document.querySelector(".card");
+        const cardRect = card.getBoundingClientRect();
+        const buttonRect = declineButton.getBoundingClientRect();
+        const maxX = Math.max(8, cardRect.width - buttonRect.width - 24);
+        const maxY = 95;
+        const nextX = 12 + Math.random() * (maxX - 12);
+        const nextY = -75 + Math.random() * (maxY + 75);
+        declineButton.style.left = `${nextX}px`;
+        declineButton.style.top = `${nextY}px`;
+        declineButton.style.transform = `rotate(${Math.round(Math.random() * 16 - 8)}deg)`;
+        declineButton.textContent = ["Coba cari deh", "Nggak bisa 😜", "Masih belum?", "Mau yang satu itu"][Math.floor(Math.random() * 4)];
+      };
+
+      declineButton.addEventListener("mouseenter", moveDeclineButton);
+      declineButton.addEventListener("pointerdown", (event) => {
+        event.preventDefault();
+        moveDeclineButton();
+      });
+      declineButton.addEventListener("click", (event) => {
+        event.preventDefault();
+        moveDeclineButton();
+      });
+    }
+
+    function accept() {
+      title.textContent = "Yeaay! 🥰";
+      message.innerHTML = "Tunggu sebentar… dalam hitungan <strong id=\"countdown\">5</strong>.";
+      sticker.src = "https://feeldreams.github.io/peachktw.gif";
+      hint.textContent = "Siap-siap untuk kejutan kecil…";
+      buttons.replaceChildren();
+
+      let remaining = 5;
+      const timer = window.setInterval(() => {
+        remaining -= 1;
+        const counter = document.querySelector("#countdown");
+        if (counter) counter.textContent = remaining;
+        if (remaining === 0) {
+          window.clearInterval(timer);
+          showFinal();
+        }
+      }, 1000);
+    }
+
+    function showFinal() {
+      title.textContent = "Canda, hehe! 💕";
+      message.textContent = "Kalau kamu juga nyaman, yuk ngobrol lagi. Aku sayang kamu.";
+      sticker.src = "https://feeldreams.github.io/peach12.gif";
+      hint.textContent = "Pesan ini akan membuka WhatsApp untuk memilih penerima.";
+      setButtons([
+        {
+          text: "Kirim pesan",
+          action: async () => {
+            const text = encodeURIComponent("Iyaa aku mau balikan kok, hehe 🤍");
+            const shareUrl = window.location.href;
+            const shareData = {
+              title: "Pesan untuk Ella",
+              text: "Iyaa aku mau balikan kok, hehe 🤍",
+              url: shareUrl
+            };
+
+            if (navigator.share) {
+              await navigator.share(shareData).catch(() => {});
+              return;
+            }
+
+            window.open(`https://api.whatsapp.com/send?text=${text}%0A${encodeURIComponent(shareUrl)}`, "_blank", "noopener,noreferrer");
+          }
+        }
+      ]);
+      for (let i = 0; i < 12; i += 1) makeSparkle();
+    }
+
+    function decline() {
+      title.textContent = "Makasih sudah jujur 🤍";
+      message.textContent = "Nggak apa-apa, Ella. Aku menghargai jawabanmu. Semoga harimu menyenangkan.";
+      sticker.src = "https://feeldreams.github.io/peach1.gif";
+      hint.textContent = "";
+      buttons.replaceChildren();
+    }
+
+    function makeSparkle() {
+      const sparkle = document.createElement("span");
+      sparkle.className = "sparkle";
+      sparkle.textContent = Math.random() > .5 ? "♡" : "✦";
+      sparkle.style.left = `${Math.random() * 100}%`;
+      sparkle.style.fontSize = `${14 + Math.random() * 20}px`;
+      sparkle.style.animationDuration = `${3 + Math.random() * 4}s`;
+      document.querySelector("#sparkles").append(sparkle);
+      window.setTimeout(() => sparkle.remove(), 7500);
+    }
+
+    document.querySelector("#openButton").addEventListener("click", showQuestion);
+    window.setInterval(makeSparkle, 900);
+  </script>
+</body>
+</html>
